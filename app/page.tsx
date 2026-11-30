@@ -1,58 +1,65 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Kendaraan, LogPerjalanan } from "./types";
-import { KENDARAAN_AWAL, LOG_AWAL } from "./data";
+import {
+  getDaftarKendaraan,
+  getLogPerjalanan,
+  tambahLogBerangkat,
+  selesaikanLogPerjalanan,
+  hapusLogPerjalanan,
+} from "../lib/kendaraanService"; // sesuaikan path jika folder lib ada di dalam src/
 import DashboardView from "./components/DashboardView";
 import RiwayatView from "./components/RiwayatView";
 import FormCatat from "./components/FormatCatat";
 import FormSelesai from "./components/FormatSelesai";
 import BottomNavbar from "./components/BottomNavbar";
 
-const STORAGE_KEY = "monitor_armada_logs_v1";
-
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<"dashboard" | "riwayat">("dashboard");
-  const [kendaraanList] = useState<Kendaraan[]>(KENDARAAN_AWAL);
-  const [logs, setLogs] = useState<LogPerjalanan[]>(LOG_AWAL);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [kendaraanList, setKendaraanList] = useState<Kendaraan[]>([]);
+  const [logs, setLogs] = useState<LogPerjalanan[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [showFormCatat, setShowFormCatat] = useState(false);
   const [logSedangDiselesaikan, setLogSedangDiselesaikan] = useState<LogPerjalanan | null>(null);
 
-  useEffect(() => {
-    if (!isLoaded) {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) setLogs(parsed);
-        }
-      } catch {
-        // Abaikan jika localStorage tidak tersedia
-      } finally {
-        setIsLoaded(true);
-      }
-      return;
-    }
-
+  // Fungsi muat ulang data terbaru dari Supabase
+  const muatData = useCallback(async () => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-    } catch {
-      // Abaikan jika kuota localStorage penuh
+      const [dataKendaraan, dataLogs] = await Promise.all([
+        getDaftarKendaraan(),
+        getLogPerjalanan(),
+      ]);
+      setKendaraanList(dataKendaraan);
+      setLogs(dataLogs);
+    } catch (error) {
+      console.error("Gagal memuat data dari Supabase:", error);
+    } finally {
+      setIsLoading(false);
     }
-  }, [logs, isLoaded]);
+  }, []);
+
+  useEffect(() => {
+    muatData();
+  }, [muatData]);
 
   const idTerpakai = new Set(logs.filter((l) => !l.jamSelesai).map((l) => l.kendaraanId));
   const kendaraanTersedia = kendaraanList.filter((k) => !idTerpakai.has(k.id));
 
-  const handleSimpanCatat = (dataBaru: Omit<LogPerjalanan, "id">) => {
-    setLogs((prev) => [{ ...dataBaru, id: `log-${Date.now()}` }, ...prev]);
-    setShowFormCatat(false);
-    setActiveTab("dashboard");
+  const handleSimpanCatat = async (dataBaru: Omit<LogPerjalanan, "id">) => {
+    try {
+      await tambahLogBerangkat(dataBaru);
+      await muatData();
+      setShowFormCatat(false);
+      setActiveTab("dashboard");
+    } catch (error) {
+      console.error("Gagal menyimpan catatan berangkat:", error);
+      alert("Gagal menyimpan data ke database. Coba lagi.");
+    }
   };
 
-  const handleSimpanSelesai = (
+  const handleSimpanSelesai = async (
     logId: string,
     dataSelesai: {
       tanggalSelesai: string;
@@ -60,14 +67,31 @@ export default function HomePage() {
       bensinSelesai: string;
     }
   ) => {
-    setLogs((prev) =>
-      prev.map((item) => (item.id === logId ? { ...item, ...dataSelesai } : item))
-    );
-    setLogSedangDiselesaikan(null);
+    const targetLog = logs.find((item) => item.id === logId);
+    if (!targetLog) return;
+
+    try {
+      await selesaikanLogPerjalanan(logId, targetLog.kendaraanId, dataSelesai);
+      await muatData();
+      setLogSedangDiselesaikan(null);
+    } catch (error) {
+      console.error("Gagal menyelesaikan perjalanan:", error);
+      alert("Gagal memperbarui data selesai. Coba lagi.");
+    }
   };
 
-  const handleHapusLog = (id: string) => {
-    setLogs((prev) => prev.filter((item) => item.id !== id));
+  const handleHapusLog = async (id: string) => {
+    const targetLog = logs.find((item) => item.id === id);
+    const kendaraanIdBelumSelesai =
+      targetLog && !targetLog.jamSelesai ? targetLog.kendaraanId : undefined;
+
+    try {
+      await hapusLogPerjalanan(id, kendaraanIdBelumSelesai);
+      await muatData();
+    } catch (error) {
+      console.error("Gagal menghapus catatan:", error);
+      alert("Gagal menghapus data dari database.");
+    }
   };
 
   const isDashboard = activeTab === "dashboard";
@@ -88,7 +112,11 @@ export default function HomePage() {
       )}
 
       <main className={isDashboard ? "flex-1" : "flex-1 p-4"}>
-        {isDashboard ? (
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64 text-sm text-slate-500">
+            Memuat data armada...
+          </div>
+        ) : isDashboard ? (
           <DashboardView
             kendaraanList={kendaraanList}
             logList={logs}
