@@ -23,12 +23,14 @@ export default function DashboardView({
 
   return (
     <div className="flex flex-col pb-24">
-      
+      <DashboardHeader jenis={jenis} onChangeJenis={setJenis} />
 
       <div className="p-4 space-y-3">
         {listTampil.length === 0 ? (
           <div className="bg-white border border-slate-300 rounded-2xl p-8 text-center text-sm font-semibold text-black">
-            Tidak ada kendaraan {jenis !== "Semua" ? jenis.toLowerCase() : ""} yang sedang terpakai.
+            Tidak ada kendaraan{" "}
+            {jenis !== "Semua" ? jenis.toLowerCase() : ""} yang sedang
+            terpakai.
           </div>
         ) : (
           listTampil.map((log) => (
