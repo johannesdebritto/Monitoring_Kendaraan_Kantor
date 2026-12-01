@@ -18,16 +18,14 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<"dashboard" | "riwayat">("dashboard");
   const [logs, setLogs] = useState<LogPerjalanan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
   const [showFormCatat, setShowFormCatat] = useState(false);
-  const [logSedangDiselesaikan, setLogSedangDiselesaikan] = useState<LogPerjalanan | null>(null);
+  const [logSelesai, setLogSelesai] = useState<LogPerjalanan | null>(null);
 
   const muatData = useCallback(async () => {
     try {
-      const dataLogs = await getLogPerjalanan();
-      setLogs(dataLogs);
+      setLogs(await getLogPerjalanan());
     } catch (error) {
-      console.error("Gagal memuat data dari Supabase:", error);
+      console.error("Gagal memuat data:", error);
     } finally {
       setIsLoading(false);
     }
@@ -37,91 +35,70 @@ export default function HomePage() {
     muatData();
   }, [muatData]);
 
-  const handleSimpanCatat = async (dataBaru: Omit<LogPerjalanan, "id">) => {
-    try {
-      await tambahLogBerangkat(dataBaru);
-      await muatData();
-      setShowFormCatat(false);
-      setActiveTab("dashboard");
-    } catch (error) {
-      console.error("Gagal menyimpan catatan berangkat:", error);
-      alert("Gagal menyimpan data ke database. Coba lagi.");
-    }
-  };
-
-  const handleSimpanSelesai = async (
-    logId: string,
-    dataSelesai: {
-      tanggalSelesai: string;
-      jamSelesai: string;
-      bensinSelesai: string;
-    }
+  const jalankanAksi = async (
+    aksi: () => Promise<unknown>,
+    pesanError: string,
+    setelahSukses?: () => void
   ) => {
     try {
-      await selesaikanLogPerjalanan(logId, dataSelesai);
+      await aksi();
       await muatData();
-      setLogSedangDiselesaikan(null);
+      setelahSukses?.();
     } catch (error) {
-      console.error("Gagal menyelesaikan perjalanan:", error);
-      alert("Gagal memperbarui data selesai. Coba lagi.");
+      console.error(pesanError, error);
+      alert(pesanError);
     }
   };
-
-  const handleHapusLog = async (id: string) => {
-    try {
-      await hapusLogPerjalanan(id);
-      await muatData();
-    } catch (error) {
-      console.error("Gagal menghapus catatan:", error);
-      alert("Gagal menghapus data dari database.");
-    }
-  };
-
-  const isDashboard = activeTab === "dashboard";
-  const jumlahAktif = logs.filter((l) => !l.jamSelesai).length;
 
   return (
-    <div className="min-h-screen flex flex-col pb-24">
-      {!isDashboard && (
-        <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-4 py-3.5 flex items-center justify-between">
-          <div>
-            <h1 className="text-base font-bold text-slate-900">Riwayat Perjalanan</h1>
-            <p className="text-xs text-slate-500">{logs.length} total catatan perjalanan</p>
-          </div>
-
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
-            {jumlahAktif} Aktif
-          </span>
-        </header>
-      )}
-
-      <main className={isDashboard ? "flex-1" : "flex-1 p-4"}>
+    <div className="min-h-screen flex flex-col pb-24 bg-slate-100 text-black">
+      <main className="flex-1">
         {isLoading ? (
-          <div className="flex items-center justify-center h-64 text-sm text-slate-500">
+          <div className="flex items-center justify-center h-64 text-sm font-semibold text-black">
             Memuat data perjalanan...
           </div>
-        ) : isDashboard ? (
-          <DashboardView
-            logList={logs}
-            onSelesaikan={setLogSedangDiselesaikan}
-          />
+        ) : activeTab === "dashboard" ? (
+          <DashboardView logList={logs} onSelesaikan={setLogSelesai} />
         ) : (
-          <RiwayatView logs={logs} onHapus={handleHapusLog} />
+          <RiwayatView
+            logs={logs}
+            onHapus={(id) =>
+              jalankanAksi(
+                () => hapusLogPerjalanan(id),
+                "Gagal menghapus data dari database."
+              )
+            }
+          />
         )}
       </main>
 
       {showFormCatat && (
         <FormCatat
           onClose={() => setShowFormCatat(false)}
-          onSimpan={handleSimpanCatat}
+          onSimpan={(dataBaru) =>
+            jalankanAksi(
+              () => tambahLogBerangkat(dataBaru),
+              "Gagal menyimpan data ke database.",
+              () => {
+                setShowFormCatat(false);
+                setActiveTab("dashboard");
+              }
+            )
+          }
         />
       )}
 
-      {logSedangDiselesaikan && (
+      {logSelesai && (
         <FormSelesai
-          log={logSedangDiselesaikan}
-          onClose={() => setLogSedangDiselesaikan(null)}
-          onSimpanSelesai={handleSimpanSelesai}
+          log={logSelesai}
+          onClose={() => setLogSelesai(null)}
+          onSimpanSelesai={(logId, dataSelesai) =>
+            jalankanAksi(
+              () => selesaikanLogPerjalanan(logId, dataSelesai),
+              "Gagal memperbarui data selesai.",
+              () => setLogSelesai(null)
+            )
+          }
         />
       )}
 
