@@ -127,34 +127,20 @@ export default function FormCatatInput({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">7. Kondisi Bensin Awal</label>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+                7. Kondisi Bensin Awal
+            </label>
             <input
-              type="text"
-              autoComplete="off"
-              required
-              placeholder="Ketik kondisi bensin, misal: Full, 8 bar, 2 bar"
-              value={form.bensinBerangkat}
-              onChange={(e) => setField("bensinBerangkat", e.target.value)}
-              className={inputClass}
+                type="text"
+                autoComplete="off"
+                required
+                placeholder="Ketik kondisi bensin, misal: Full, 8 bar, 2 bar"
+                value={form.bensinBerangkat}
+                onChange={(e) => setField("bensinBerangkat", e.target.value)}
+                className={inputClass}
             />
-            <div className="flex flex-wrap gap-1.5">
-              {saranBensin.map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  onClick={() => setField("bensinBerangkat", level)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                    form.bensinBerangkat === level
-                      ? "bg-blue-50 text-blue-700 border-blue-300"
-                      : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                  }`}
-                >
-                  {level}
-                </button>
-              ))}
             </div>
-          </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">8. Tujuan Perjalanan</label>

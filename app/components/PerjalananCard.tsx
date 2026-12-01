@@ -7,6 +7,19 @@ interface PerjalananCardProps {
   onSelesaikan: (log: LogPerjalanan) => void;
 }
 
+function formatTanggalDdMmYy(tanggal?: string): string {
+  if (!tanggal) return "-";
+
+  const bagian = tanggal.split("-");
+  if (bagian.length === 3) {
+    const [tahun, bulan, hari] = bagian;
+    const duaDigitTahun = tahun.slice(-2);
+    return `${hari.padStart(2, "0")}-${bulan.padStart(2, "0")}-${duaDigitTahun}`;
+  }
+
+  return tanggal;
+}
+
 export default function PerjalananCard({
   log,
   onSelesaikan,
@@ -14,7 +27,7 @@ export default function PerjalananCard({
   const isMobil = log.jenis === "Mobil";
 
   return (
-    <div className="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all space-y-3 text-slate-900">
+    <div className="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all space-y-3 text-black">
       {/* Bagian Atas: Badge Jenis, Status Aktif & Tombol Selesai */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5">
@@ -22,13 +35,13 @@ export default function PerjalananCard({
             <span
               className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                 isMobil
-                  ? "bg-blue-100 text-blue-900 border border-blue-300"
-                  : "bg-purple-100 text-purple-900 border border-purple-300"
+                  ? "bg-blue-100 text-blue-950 border border-blue-300"
+                  : "bg-purple-100 text-purple-950 border border-purple-300"
               }`}
             >
               {log.jenis}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
               <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
               Sedang Dipakai
             </span>
@@ -39,10 +52,7 @@ export default function PerjalananCard({
               <span className="font-bold">Nama :</span> {log.namaKendaraan}
             </p>
             <p className="text-sm font-semibold text-black">
-              <span className="font-bold">Plat Nomor :</span>{" "}
-              <span className="font-mono font-bold tracking-wider bg-slate-100 text-black px-2 py-0.5 rounded-md border border-slate-300">
-                {log.plat}
-              </span>
+              <span className="font-bold">Plat Nomor :</span> {log.plat}
             </p>
           </div>
         </div>
@@ -83,7 +93,9 @@ export default function PerjalananCard({
 
       {/* Footer Waktu Berangkat */}
       <div className="flex items-center justify-between text-xs text-black pt-0.5">
-        <span className="font-semibold">Berangkat : {log.tanggalBerangkat}</span>
+        <span className="font-semibold">
+          Berangkat : {formatTanggalDdMmYy(log.tanggalBerangkat)}
+        </span>
         <span className="font-bold text-black">{log.jamBerangkat} WIB</span>
       </div>
     </div>

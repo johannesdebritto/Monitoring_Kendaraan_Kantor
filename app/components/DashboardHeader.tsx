@@ -1,89 +1,65 @@
 "use client";
 
 interface DashboardHeaderProps {
-  totalUnit: number;
-  totalTerpakai: number;
-  totalTersedia: number;
-  tab: "Terpakai" | "Tersedia";
+  totalAktif: number;
+  jumlahTampil: number;
   jenis: "Semua" | "Mobil" | "Motor";
-  onChangeTab: (tab: "Terpakai" | "Tersedia") => void;
-  onChangeJenis: (jenis: "Semua" | "Mobil" | "Motor") => void;
+  onChangeJenis: (val: "Semua" | "Mobil" | "Motor") => void;
 }
 
 export default function DashboardHeader({
-  totalUnit,
-  totalTerpakai,
-  totalTersedia,
-  tab,
+  totalAktif,
+  jumlahTampil,
   jenis,
-  onChangeTab,
   onChangeJenis,
 }: DashboardHeaderProps) {
   return (
-    <header className="bg-white border-b border-slate-200 px-4 pt-3.5 pb-2.5 sticky top-0 z-20 space-y-2.5">
-      <div className="flex items-center justify-between gap-2">
-        <div>
-          <h1 className="text-base font-bold text-slate-900">Monitor Kendaraan</h1>
-          <p className="text-xs text-slate-500">
-            {totalTerpakai} terpakai • {totalTersedia} tersedia
+    <header className="bg-white border-b border-slate-300 text-black">
+      {/* Baris Identitas Instansi */}
+      <div className="px-4 pt-4 pb-3 border-b border-slate-200 flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[11px] font-bold tracking-wide uppercase text-black">
+            <span>Unit Operasional Kendaraan</span>
+          </div>
+          <h1 className="text-lg font-extrabold tracking-tight text-black leading-snug">
+            Monitoring Armada Sugar TTS
+          </h1>
+          <p className="text-xs font-medium text-black">
+            Rekap kendaraan dinas yang sedang bertugas di lapangan
           </p>
         </div>
-        <span className="text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-1 rounded-full shrink-0">
-          {totalUnit} Unit
-        </span>
+
+        <div className="text-right shrink-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
+          <p className="text-[11px] font-bold uppercase text-black">Aktif</p>
+          <p className="text-base font-extrabold text-black leading-tight">
+            {jumlahTampil}
+            <span className="text-xs font-semibold">/{totalAktif}</span>
+          </p>
+        </div>
       </div>
 
-      {/* Tab Terpakai / Tersedia */}
-      <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg">
-        {(["Terpakai", "Tersedia"] as const).map((item) => {
-          const aktif = tab === item;
-          const jumlah = item === "Terpakai" ? totalTerpakai : totalTersedia;
-          return (
-            <button
-              key={item}
-              type="button"
-              onClick={() => onChangeTab(item)}
-              className={`py-1.5 px-2.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition ${
-                aktif
-                  ? item === "Terpakai"
-                    ? "bg-white text-amber-700 shadow-2xs"
-                    : "bg-white text-emerald-700 shadow-2xs"
-                  : "text-slate-600"
-              }`}
-            >
-              <span>{item}</span>
-              <span
-                className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
+      {/* Baris Filter Jenis Armada */}
+      <div className="px-4 py-2.5 bg-slate-50 flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-black">Filter Armada :</span>
+        <div className="flex items-center gap-1.5">
+          {(["Semua", "Mobil", "Motor"] as const).map((item) => {
+            const aktif = jenis === item;
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => onChangeJenis(item)}
+                className={`px-3 py-1 rounded-lg text-xs font-bold border transition ${
                   aktif
-                    ? item === "Terpakai"
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-emerald-100 text-emerald-800"
-                    : "bg-slate-200/80 text-slate-700"
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-black border-slate-300 hover:bg-slate-100"
                 }`}
               >
-                {jumlah}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Filter Jenis Kendaraan */}
-      <div className="flex items-center gap-1.5">
-        {(["Semua", "Mobil", "Motor"] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => onChangeJenis(item)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-              jenis === item
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white text-slate-600 border-slate-200"
-            }`}
-          >
-            {item}
-          </button>
-        ))}
+                {item}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </header>
   );
