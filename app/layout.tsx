@@ -8,8 +8,8 @@ const ibmPlexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Monitor Armada Kantor",
-  description: "Aplikasi pencatatan & monitoring penggunaan kendaraan operasional",
+  title: "Monitoring Armada Sugar TTS",
+  description: "Rekap kendaraan dinas yang sedang bertugas di lapangan",
 };
 
 export default function RootLayout({
