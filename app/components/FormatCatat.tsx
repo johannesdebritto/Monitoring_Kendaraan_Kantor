@@ -1,63 +1,44 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Kendaraan, LogPerjalanan } from "../types";
+import { useState } from "react";
+import { LogPerjalanan } from "../types";
 import PickerJam from "./PickerJam";
-import CatatPilihUnit from "./CatatPilihUnit";
 
 interface FormCatatProps {
-  kendaraanTersedia: Kendaraan[];
-  selectedKendaraan?: Kendaraan | null;
   onClose: () => void;
   onSimpan: (data: Omit<LogPerjalanan, "id">) => void;
 }
 
-const PILIHAN_BENSIN = ["Full (4/4)", "3/4", "1/2", "1/4", "Hampir Habis (E)"];
+const SARAN_BENSIN = ["Full (4/4)", "3/4", "1/2", "1/4", "Hampir Habis (E)"];
 
-export default function FormCatat({
-  kendaraanTersedia,
-  selectedKendaraan,
-  onClose,
-  onSimpan,
-}: FormCatatProps) {
+export default function FormCatat({ onClose, onSimpan }: FormCatatProps) {
   const today = new Date().toISOString().split("T")[0];
   const nowTime = new Date().toTimeString().slice(0, 5);
 
   const [pengguna, setPengguna] = useState("");
   const [tanggalBerangkat, setTanggal] = useState(today);
   const [jamBerangkat, setJamBerangkat] = useState(nowTime);
-  const [jenis, setJenis] = useState<"Mobil" | "Motor">(selectedKendaraan?.jenis || "Mobil");
-  const [kendaraanId, setKendaraanId] = useState(selectedKendaraan?.id || "");
+  const [jenis, setJenis] = useState<"Mobil" | "Motor">("Mobil");
+  const [namaKendaraan, setNamaKendaraan] = useState("");
+  const [plat, setPlat] = useState("");
   const [bensinBerangkat, setBensinAwal] = useState("Full (4/4)");
   const [tujuan, setTujuan] = useState("");
 
-  const unitSesuaiJenis = kendaraanTersedia.filter((k) => k.jenis === jenis);
-
-  useEffect(() => {
-    if (selectedKendaraan) {
-      setJenis(selectedKendaraan.jenis);
-      setKendaraanId(selectedKendaraan.id);
-    } else if (unitSesuaiJenis.length > 0 && !unitSesuaiJenis.some((u) => u.id === kendaraanId)) {
-      setKendaraanId(unitSesuaiJenis[0].id);
-    } else if (unitSesuaiJenis.length === 0) {
-      setKendaraanId("");
-    }
-  }, [jenis, selectedKendaraan, unitSesuaiJenis, kendaraanId]);
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const unit = kendaraanTersedia.find((k) => k.id === kendaraanId);
-    if (!unit) return;
+    if (!namaKendaraan.trim() || !plat.trim() || !pengguna.trim() || !tujuan.trim()) {
+      return;
+    }
 
     onSimpan({
-      kendaraanId: unit.id,
-      namaKendaraan: unit.nama,
-      plat: unit.plat,
-      jenis: unit.jenis,
+      kendaraanId: "",
+      namaKendaraan: namaKendaraan.trim(),
+      plat: plat.trim().toUpperCase(),
+      jenis,
       pengguna: pengguna.trim(),
       tanggalBerangkat,
       jamBerangkat,
-      bensinBerangkat,
+      bensinBerangkat: bensinBerangkat.trim(),
       tujuan: tujuan.trim(),
     });
   };
@@ -68,7 +49,7 @@ export default function FormCatat({
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-bold text-slate-800">Catat Pemakaian</h2>
-            <p className="text-xs text-slate-400">Isi data keberangkatan kendaraan</p>
+            <p className="text-xs text-slate-400">Ketik manual data keberangkatan kendaraan</p>
           </div>
           <button
             type="button"
@@ -115,35 +96,80 @@ export default function FormCatat({
             </div>
           </div>
 
-          <CatatPilihUnit
-            jenis={jenis}
-            kendaraanId={kendaraanId}
-            unitList={unitSesuaiJenis}
-            onChangeJenis={setJenis}
-            onChangeKendaraan={setKendaraanId}
-          />
-
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              5. Kondisi Bensin Awal
+              4. Jenis / Bar Kendaraan
             </label>
-            <select
-              required
-              value={bensinBerangkat}
-              onChange={(e) => setBensinAwal(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {PILIHAN_BENSIN.map((level) => (
-                <option key={level} value={level}>
-                  {level}
-                </option>
+            <div className="grid grid-cols-2 gap-2">
+              {(["Mobil", "Motor"] as const).map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setJenis(item)}
+                  className={`py-2.5 rounded-xl text-sm font-semibold border transition ${
+                    jenis === item
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                  }`}
+                >
+                  {item}
+                </button>
               ))}
-            </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                5. Nama Kendaraan
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: Toyota Avanza"
+                value={namaKendaraan}
+                onChange={(e) => setNamaKendaraan(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                6. Plat Nomor
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: B 1234 ABC"
+                value={plat}
+                onChange={(e) => setPlat(e.target.value.toUpperCase())}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              6. Tujuan Perjalanan
+              7. Kondisi Bensin Awal
+            </label>
+            <input
+              type="text"
+              list="saran-bensin-awal"
+              required
+              placeholder="Ketik kondisi bensin, misal: 3/4 atau Full"
+              value={bensinBerangkat}
+              onChange={(e) => setBensinAwal(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <datalist id="saran-bensin-awal">
+              {SARAN_BENSIN.map((level) => (
+                <option key={level} value={level} />
+              ))}
+            </datalist>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              8. Tujuan Perjalanan
             </label>
             <textarea
               rows={2}
@@ -165,8 +191,7 @@ export default function FormCatat({
             </button>
             <button
               type="submit"
-              disabled={!kendaraanId}
-              className="w-2/3 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition"
+              className="w-2/3 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition"
             >
               Mulai Pakai
             </button>

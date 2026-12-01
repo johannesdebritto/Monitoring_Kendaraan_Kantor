@@ -1,14 +1,13 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Kendaraan, LogPerjalanan } from "./types";
+import { LogPerjalanan } from "./types";
 import {
-  getDaftarKendaraan,
   getLogPerjalanan,
   tambahLogBerangkat,
   selesaikanLogPerjalanan,
   hapusLogPerjalanan,
-} from "../lib/kendaraanService"; // sesuaikan path jika folder lib ada di dalam src/
+} from "../lib/kendaraanService";
 import DashboardView from "./components/DashboardView";
 import RiwayatView from "./components/RiwayatView";
 import FormCatat from "./components/FormatCatat";
@@ -17,21 +16,15 @@ import BottomNavbar from "./components/BottomNavbar";
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<"dashboard" | "riwayat">("dashboard");
-  const [kendaraanList, setKendaraanList] = useState<Kendaraan[]>([]);
   const [logs, setLogs] = useState<LogPerjalanan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const [showFormCatat, setShowFormCatat] = useState(false);
   const [logSedangDiselesaikan, setLogSedangDiselesaikan] = useState<LogPerjalanan | null>(null);
 
-  // Fungsi muat ulang data terbaru dari Supabase
   const muatData = useCallback(async () => {
     try {
-      const [dataKendaraan, dataLogs] = await Promise.all([
-        getDaftarKendaraan(),
-        getLogPerjalanan(),
-      ]);
-      setKendaraanList(dataKendaraan);
+      const dataLogs = await getLogPerjalanan();
       setLogs(dataLogs);
     } catch (error) {
       console.error("Gagal memuat data dari Supabase:", error);
@@ -43,9 +36,6 @@ export default function HomePage() {
   useEffect(() => {
     muatData();
   }, [muatData]);
-
-  const idTerpakai = new Set(logs.filter((l) => !l.jamSelesai).map((l) => l.kendaraanId));
-  const kendaraanTersedia = kendaraanList.filter((k) => !idTerpakai.has(k.id));
 
   const handleSimpanCatat = async (dataBaru: Omit<LogPerjalanan, "id">) => {
     try {
@@ -67,11 +57,8 @@ export default function HomePage() {
       bensinSelesai: string;
     }
   ) => {
-    const targetLog = logs.find((item) => item.id === logId);
-    if (!targetLog) return;
-
     try {
-      await selesaikanLogPerjalanan(logId, targetLog.kendaraanId, dataSelesai);
+      await selesaikanLogPerjalanan(logId, dataSelesai);
       await muatData();
       setLogSedangDiselesaikan(null);
     } catch (error) {
@@ -81,12 +68,8 @@ export default function HomePage() {
   };
 
   const handleHapusLog = async (id: string) => {
-    const targetLog = logs.find((item) => item.id === id);
-    const kendaraanIdBelumSelesai =
-      targetLog && !targetLog.jamSelesai ? targetLog.kendaraanId : undefined;
-
     try {
-      await hapusLogPerjalanan(id, kendaraanIdBelumSelesai);
+      await hapusLogPerjalanan(id);
       await muatData();
     } catch (error) {
       console.error("Gagal menghapus catatan:", error);
@@ -95,6 +78,7 @@ export default function HomePage() {
   };
 
   const isDashboard = activeTab === "dashboard";
+  const jumlahAktif = logs.filter((l) => !l.jamSelesai).length;
 
   return (
     <div className="min-h-screen flex flex-col pb-24">
@@ -106,7 +90,7 @@ export default function HomePage() {
           </div>
 
           <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
-            {kendaraanList.length} Unit
+            {jumlahAktif} Aktif
           </span>
         </header>
       )}
@@ -114,11 +98,10 @@ export default function HomePage() {
       <main className={isDashboard ? "flex-1" : "flex-1 p-4"}>
         {isLoading ? (
           <div className="flex items-center justify-center h-64 text-sm text-slate-500">
-            Memuat data armada...
+            Memuat data perjalanan...
           </div>
         ) : isDashboard ? (
           <DashboardView
-            kendaraanList={kendaraanList}
             logList={logs}
             onSelesaikan={setLogSedangDiselesaikan}
           />
@@ -129,8 +112,6 @@ export default function HomePage() {
 
       {showFormCatat && (
         <FormCatat
-          kendaraanTersedia={kendaraanTersedia}
-          selectedKendaraan={null}
           onClose={() => setShowFormCatat(false)}
           onSimpan={handleSimpanCatat}
         />
