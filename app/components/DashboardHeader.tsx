@@ -16,12 +16,9 @@ export default function DashboardHeader({
   return (
     <header className="bg-white border-b border-slate-300 text-black">
       {/* Baris Identitas Instansi */}
-      <div className="px-4 pt-4 pb-3 border-b border-slate-200 flex items-start justify-between gap-3">
+     <div className="px-4 pt-4 pb-3 border-b border-slate-200 space-y-3">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[11px] font-bold tracking-wide uppercase text-black">
-            <span>Unit Operasional Kendaraan</span>
-          </div>
-          <h1 className="text-lg font-extrabold tracking-tight text-black leading-snug">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-black leading-snug">
             Monitoring Armada Sugar TTS
           </h1>
           <p className="text-xs font-medium text-black">
@@ -29,12 +26,12 @@ export default function DashboardHeader({
           </p>
         </div>
 
-        <div className="text-right shrink-0 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2">
-          <p className="text-[11px] font-bold uppercase text-black">Aktif</p>
-          <p className="text-base font-extrabold text-black leading-tight">
+        <div className="flex items-center justify-between bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2">
+          <span className="text-xs font-bold uppercase text-black">Aktif</span>
+          <span className="text-base font-extrabold text-black leading-tight">
             {jumlahTampil}
             <span className="text-xs font-semibold">/{totalAktif}</span>
-          </p>
+          </span>
         </div>
       </div>
 
