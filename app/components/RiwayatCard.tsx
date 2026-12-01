@@ -10,63 +10,61 @@ interface RiwayatCardProps {
   onKonfirmasiHapus: (id: string) => void;
 }
 
-const getBbmStyle = (bbm?: string) => {
-  const v = (bbm || "").toLowerCase();
-  if (/hampir habis|habis|^e\b|\(e\)/.test(v)) return "text-red-700 bg-red-50 border-red-200";
-  if (/3\/4|1\/2|1\/4/.test(v)) return "text-amber-700 bg-amber-50 border-amber-200";
-  return "text-emerald-700 bg-emerald-50 border-emerald-200";
-};
+const clsBbm =
+  "inline-block text-xs font-bold px-2.5 py-0.5 rounded-md border text-black";
 
-const formatTanggal = (tgl?: string) => {
+function getBbmClass(bbm?: string): string {
+  const teks = (bbm || "").trim().toLowerCase();
+  if (!teks || teks === "-") return `${clsBbm} bg-slate-100 border-slate-300`;
+  if (teks.includes("full") || teks.includes("penuh")) {
+    return `${clsBbm} bg-emerald-200 border-emerald-500`;
+  }
+  if (/habis|^e\b|\(e\)|kosong/.test(teks)) {
+    return `${clsBbm} bg-rose-200 border-rose-500`;
+  }
+
+  const angka = parseFloat(teks.replace(",", "."));
+  if (!Number.isNaN(angka)) {
+    if (angka >= 7) return `${clsBbm} bg-emerald-200 border-emerald-500`;
+    if (angka >= 4) return `${clsBbm} bg-amber-200 border-amber-500`;
+    return `${clsBbm} bg-rose-200 border-rose-500`;
+  }
+
+  return `${clsBbm} bg-slate-100 border-slate-300`;
+}
+
+function fmtTgl(tgl?: string): string {
   if (!tgl) return "-";
   const p = tgl.split("-");
-  return p.length === 3 && p[0].length === 4 ? `${p[2]}-${p[1]}-${p[0]}` : tgl;
-};
+  return p.length === 3
+    ? `${p[2].padStart(2, "0")}-${p[1].padStart(2, "0")}-${p[0].slice(-2)}`
+    : tgl;
+}
 
-const formatJam = (jam?: string) =>
-  !jam ? "-" : /wib|wita|wit/i.test(jam) ? jam : `${jam} WIB`;
+function fmtJam(jam?: string): string {
+  if (!jam) return "-";
+  return /wib|wita|wit/i.test(jam) ? jam : `${jam} WIB`;
+}
 
 function hitungDurasi(log: LogPerjalanan): string {
   if (!log.tanggalSelesai || !log.jamSelesai) return "Sedang berlangsung";
-  const menit = Math.round(
+  const m = Math.round(
     (new Date(`${log.tanggalSelesai}T${log.jamSelesai}`).getTime() -
       new Date(`${log.tanggalBerangkat}T${log.jamBerangkat}`).getTime()) /
       60000
   );
-  if (Number.isNaN(menit) || menit < 0) return "-";
-  const j = Math.floor(menit / 60);
-  const m = menit % 60;
-  return [j ? `${j} jam` : "", m ? `${m} menit` : ""].filter(Boolean).join(" ") || "0 menit";
+  if (Number.isNaN(m) || m < 0) return "-";
+  const jam = Math.floor(m / 60);
+  const menit = m % 60;
+  return [jam ? `${jam} jam` : "", menit ? `${menit} menit` : ""].filter(Boolean).join(" ") || "0 menit";
 }
 
-function DetailRow({
-  label,
-  value,
-  bold = true,
-}: {
-  label: string;
-  value: string;
-  bold?: boolean;
-}) {
+function BarisInfo({ label, nilai }: { label: string; nilai: string }) {
   return (
-    <div className="flex items-baseline gap-2">
-      <div className="flex items-baseline justify-between w-24 shrink-0 text-slate-600 font-semibold">
-        <span>{label}</span>
-        <span>:</span>
-      </div>
-      <span className={bold ? "font-bold text-slate-900" : "font-semibold text-slate-800"}>
-        {value}
-      </span>
+    <div className="flex items-baseline gap-2 text-xs text-black">
+      <span className="w-24 shrink-0 font-bold">{label} :</span>
+      <span className="font-semibold">{nilai}</span>
     </div>
-  );
-}
-
-function BbmBadge({ nilai }: { nilai?: string }) {
-  const teks = nilai || "-";
-  return (
-    <span className={`font-bold px-2 py-0.5 rounded border shrink-0 ${getBbmStyle(teks)}`}>
-      {teks}
-    </span>
   );
 }
 
@@ -77,55 +75,60 @@ export default function RiwayatCard({
   onBatalHapus,
   onKonfirmasiHapus,
 }: RiwayatCardProps) {
-  const sudahSelesai = Boolean(log.jamSelesai);
+  const selesai = Boolean(log.jamSelesai);
 
   return (
-    <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+    <div className="bg-white border border-slate-300 rounded-2xl p-4 space-y-3 text-black">
       <div className="flex items-start justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="font-bold text-slate-900 text-sm">{log.namaKendaraan}</span>
-            <span className="text-xs font-bold text-blue-600">{log.plat}</span>
-          </div>
-          <p className="text-xs text-slate-600 font-medium mt-0.5">
-            Pengguna: <span className="font-bold text-slate-900">{log.pengguna}</span>
+        <div className="space-y-1 text-sm">
+          <p className="font-semibold">
+            <span className="font-bold">Nama :</span> {log.namaKendaraan}
+          </p>
+          <p className="font-semibold">
+            <span className="font-bold">Plat Nomor :</span> {log.plat}
+          </p>
+          <p className="text-xs font-semibold pt-0.5">
+            <span className="font-bold">Pengguna :</span> {log.pengguna}
           </p>
         </div>
 
         <span
-          className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
-            sudahSelesai ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"
+          className={`text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${
+            selesai
+              ? "bg-emerald-100 border-emerald-400"
+              : "bg-amber-100 border-amber-400"
           }`}
         >
-          {sudahSelesai ? "Selesai" : "Terpakai"}
+          {selesai ? "Selesai" : "Terpakai"}
         </span>
       </div>
 
-      <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 text-xs space-y-2">
-        <DetailRow label="Tujuan" value={log.tujuan} />
-        <DetailRow
+      <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 space-y-2">
+        <BarisInfo label="Tujuan" nilai={log.tujuan} />
+        <BarisInfo
           label="Berangkat"
-          value={`${formatJam(log.jamBerangkat)} (${formatTanggal(log.tanggalBerangkat)})`}
+          nilai={`${fmtJam(log.jamBerangkat)} (${fmtTgl(log.tanggalBerangkat)})`}
         />
-        {sudahSelesai && (
-          <DetailRow
+        {selesai && (
+          <BarisInfo
             label="Selesai"
-            value={`${formatJam(log.jamSelesai)} (${formatTanggal(log.tanggalSelesai)})`}
+            nilai={`${fmtJam(log.jamSelesai)} (${fmtTgl(log.tanggalSelesai)})`}
           />
         )}
-        <DetailRow label="Durasi" value={hitungDurasi(log)} bold={false} />
+        <BarisInfo label="Durasi" nilai={hitungDurasi(log)} />
 
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-200">
-          <div className="flex items-baseline justify-between w-24 shrink-0 text-slate-600 font-semibold">
-            <span>Bensin</span>
-            <span>:</span>
-          </div>
+        <div className="flex items-center gap-2 pt-2 border-t border-slate-300 text-xs">
+          <span className="w-24 shrink-0 font-bold">Bensin :</span>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <BbmBadge nilai={log.bensinBerangkat} />
-            {sudahSelesai && (
+            <span className={getBbmClass(log.bensinBerangkat)}>
+              {log.bensinBerangkat || "-"}
+            </span>
+            {selesai && (
               <>
-                <span className="text-slate-500 font-bold">→</span>
-                <BbmBadge nilai={log.bensinSelesai} />
+                <span className="font-bold">-&gt;</span>
+                <span className={getBbmClass(log.bensinSelesai)}>
+                  {log.bensinSelesai || "-"}
+                </span>
               </>
             )}
           </div>
@@ -133,20 +136,20 @@ export default function RiwayatCard({
       </div>
 
       {konfirmasiHapus ? (
-        <div className="flex items-center justify-between gap-2 bg-rose-50 border border-rose-200 p-2.5 rounded-xl">
-          <span className="text-xs font-semibold text-rose-800">Yakin hapus catatan ini?</span>
+        <div className="flex items-center justify-between gap-2 bg-rose-50 border border-rose-300 p-2.5 rounded-xl">
+          <span className="text-xs font-bold">Yakin hapus catatan ini?</span>
           <div className="flex gap-1.5">
             <button
               type="button"
               onClick={onBatalHapus}
-              className="px-3 py-1 rounded-lg bg-white text-slate-700 text-xs font-semibold border border-slate-200"
+              className="px-3 py-1 rounded-lg bg-white text-xs font-bold border border-slate-300"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={() => onKonfirmasiHapus(log.id)}
-              className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-semibold"
+              className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
             >
               Ya, Hapus
             </button>
@@ -157,7 +160,7 @@ export default function RiwayatCard({
           <button
             type="button"
             onClick={() => onMintaHapus(log.id)}
-            className="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition"
+            className="text-xs font-bold text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
           >
             Hapus Catatan
           </button>

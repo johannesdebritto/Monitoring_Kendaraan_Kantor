@@ -23,12 +23,7 @@ export default function DashboardView({
 
   return (
     <div className="flex flex-col pb-24">
-      <DashboardHeader
-        totalAktif={logSedangTerpakai.length}
-        jumlahTampil={listTampil.length}
-        jenis={jenis}
-        onChangeJenis={setJenis}
-      />
+      
 
       <div className="p-4 space-y-3">
         {listTampil.length === 0 ? (
