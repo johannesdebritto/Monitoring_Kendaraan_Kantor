@@ -99,7 +99,7 @@ export default function RiwayatCard({
               : "bg-amber-100 border-amber-400"
           }`}
         >
-          {selesai ? "Selesai" : "Aktif"}
+          {selesai ? "Selesai" : "Terpakai"}
         </span>
       </div>
 

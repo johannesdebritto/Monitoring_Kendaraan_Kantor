@@ -54,7 +54,7 @@ export default function RiwayatView({ logs, onHapus }: RiwayatViewProps) {
             [
               { key: "semua", label: "Semua" },
               { key: "selesai", label: "Selesai" },
-              { key: "aktif", label: "Terpakai" },
+              { key: "aktif", label: "Aktif" },
             ] as const
           ).map((tab) => (
             <button
