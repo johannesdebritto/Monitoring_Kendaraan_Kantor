@@ -21,6 +21,18 @@ export default function HomePage() {
   const [showFormCatat, setShowFormCatat] = useState(false);
   const [logSelesai, setLogSelesai] = useState<LogPerjalanan | null>(null);
 
+  useEffect(() => {
+    const savedTab = sessionStorage.getItem("activeTab");
+    if (savedTab === "dashboard" || savedTab === "riwayat") {
+      setActiveTab(savedTab);
+    }
+  }, []);
+
+  const gantiTab = (tab: "dashboard" | "riwayat") => {
+    setActiveTab(tab);
+    sessionStorage.setItem("activeTab", tab);
+  };
+
   const muatData = useCallback(async () => {
     try {
       setLogs(await getLogPerjalanan());
@@ -81,7 +93,7 @@ export default function HomePage() {
               "Gagal menyimpan data ke database.",
               () => {
                 setShowFormCatat(false);
-                setActiveTab("dashboard");
+                gantiTab("dashboard");
               }
             )
           }
@@ -104,7 +116,7 @@ export default function HomePage() {
 
       <BottomNavbar
         activeTab={activeTab}
-        onChangeTab={setActiveTab}
+        onChangeTab={gantiTab}
         onOpenCatat={() => setShowFormCatat(true)}
       />
     </div>
