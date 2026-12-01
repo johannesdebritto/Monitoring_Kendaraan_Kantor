@@ -25,14 +25,6 @@ export default function DashboardHeader({
             Rekap kendaraan dinas yang sedang bertugas di lapangan
           </p>
         </div>
-
-        <div className="flex items-center justify-between bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2">
-          <span className="text-xs font-bold uppercase text-black">Aktif</span>
-          <span className="text-base font-extrabold text-black leading-tight">
-            {jumlahTampil}
-            <span className="text-xs font-semibold">/{totalAktif}</span>
-          </span>
-        </div>
       </div>
 
       {/* Baris Filter Jenis Armada */}
