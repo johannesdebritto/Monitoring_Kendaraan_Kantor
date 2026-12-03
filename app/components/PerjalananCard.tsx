@@ -83,7 +83,7 @@ export default function PerjalananCard({
   const status: StatusPersetujuan = log.statusPersetujuan || "menunggu";
   const meta = META_STATUS[status];
   const isMobil = log.jenis === "Mobil";
-  const bolehSelesaikan = role === "atasan" || status === "disetujui";
+  const tampilSelesaikan = role === "staf" && status === "disetujui";
   const waktuKeputusan = formatWaktuKeputusan(log.waktuPersetujuan);
 
   return (
@@ -118,7 +118,7 @@ export default function PerjalananCard({
           </div>
         </div>
 
-        {bolehSelesaikan && (
+        {tampilSelesaikan && (
           <button
             type="button"
             onClick={() => onSelesaikan(log)}
@@ -144,7 +144,7 @@ export default function PerjalananCard({
           <button
             type="button"
             onClick={() => onUbahStatus(log.id, "disetujui")}
-            className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold transition"
+            className="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-bold transition"
           >
             Setujui
           </button>
