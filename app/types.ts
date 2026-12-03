@@ -1,3 +1,5 @@
+export type StatusPersetujuan = "menunggu" | "disetujui" | "ditolak";
+
 export interface Kendaraan {
   id: string;
   nama: string;       // Contoh: "Toyota Avanza"
@@ -23,4 +25,7 @@ export interface LogPerjalanan {
   tanggalSelesai?: string;  // Format: YYYY-MM-DD (kosong jika masih terpakai)
   jamSelesai?: string;      // Format: HH:mm (kosong jika masih terpakai)
   bensinSelesai?: string;   // Sisa bensin saat kembali
+
+  // --- Persetujuan Atasan ---
+  statusPersetujuan?: StatusPersetujuan;
 }

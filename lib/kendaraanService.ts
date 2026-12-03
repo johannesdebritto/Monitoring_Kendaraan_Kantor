@@ -23,6 +23,7 @@ export async function getLogPerjalanan(): Promise<LogPerjalanan[]> {
     tanggalSelesai: row.tanggal_selesai || undefined,
     jamSelesai: row.jam_selesai || undefined,
     bensinSelesai: row.bbm_akhir || undefined,
+    statusPersetujuan: row.status_persetujuan || "menunggu",
   }));
 }
 
@@ -42,10 +43,23 @@ export async function tambahLogBerangkat(logBaru: Omit<LogPerjalanan, "id">) {
         lokasi_tujuan: logBaru.tujuan.trim(),
         keperluan: logBaru.tujuan.trim(),
         status_perjalanan: "Berangkat",
+        status_persetujuan: "menunggu",
       },
     ]);
 
   if (insertError) throw insertError;
+}
+
+export async function ubahStatusPersetujuan(
+  logId: string,
+  status: "disetujui" | "ditolak"
+) {
+  const { error } = await supabase
+    .from("riwayat_perjalanan")
+    .update({ status_persetujuan: status })
+    .eq("id", logId);
+
+  if (error) throw error;
 }
 
 export async function selesaikanLogPerjalanan(

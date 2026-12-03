@@ -2,17 +2,22 @@
 
 import { useState } from "react";
 import { LogPerjalanan } from "@/app/types";
+import { UserRole } from "../hooks/useAuth";
 import DashboardHeader from "./DashboardHeader";
 import PerjalananCard from "./PerjalananCard";
 
 interface DashboardViewProps {
   logList?: LogPerjalanan[];
+  role: UserRole;
   onSelesaikan: (log: LogPerjalanan) => void;
+  onUbahStatus: (logId: string, status: "disetujui" | "ditolak") => void;
 }
 
 export default function DashboardView({
   logList = [],
+  role,
   onSelesaikan,
+  onUbahStatus,
 }: DashboardViewProps) {
   const [jenis, setJenis] = useState<"Semua" | "Mobil" | "Motor">("Semua");
 
@@ -37,7 +42,9 @@ export default function DashboardView({
             <PerjalananCard
               key={log.id}
               log={log}
+              role={role}
               onSelesaikan={onSelesaikan}
+              onUbahStatus={onUbahStatus}
             />
           ))
         )}

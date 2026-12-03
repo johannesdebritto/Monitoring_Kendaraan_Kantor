@@ -1,10 +1,13 @@
 "use client";
 
-import { LogPerjalanan } from "@/app/types";
+import { LogPerjalanan, StatusPersetujuan } from "@/app/types";
+import { UserRole } from "../hooks/useAuth";
 
 interface PerjalananCardProps {
   log: LogPerjalanan;
+  role: UserRole;
   onSelesaikan: (log: LogPerjalanan) => void;
+  onUbahStatus: (logId: string, status: "disetujui" | "ditolak") => void;
 }
 
 function formatTanggalDdMmYy(tanggal?: string): string {
@@ -20,18 +23,43 @@ function formatTanggalDdMmYy(tanggal?: string): string {
   return tanggal;
 }
 
+function getBadgePersetujuan(status?: StatusPersetujuan) {
+  switch (status) {
+    case "disetujui":
+      return {
+        label: "Disetujui",
+        className: "bg-emerald-100 text-emerald-900 border border-emerald-300",
+      };
+    case "ditolak":
+      return {
+        label: "Ditolak",
+        className: "bg-rose-100 text-rose-900 border border-rose-300",
+      };
+    default:
+      return {
+        label: "Menunggu",
+        className: "bg-amber-100 text-amber-900 border border-amber-300",
+      };
+  }
+}
+
 export default function PerjalananCard({
   log,
+  role,
   onSelesaikan,
+  onUbahStatus,
 }: PerjalananCardProps) {
   const isMobil = log.jenis === "Mobil";
+  const isAtasan = role === "atasan";
+  const statusPersetujuan = log.statusPersetujuan || "menunggu";
+  const badgePersetujuan = getBadgePersetujuan(statusPersetujuan);
 
   return (
     <div className="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all space-y-3 text-black">
-      {/* Bagian Atas: Badge Jenis, Status Aktif & Tombol Selesai */}
+      {/* Bagian Atas: Badge Jenis, Status Aktif, Persetujuan & Tombol Selesai */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                 isMobil
@@ -41,9 +69,14 @@ export default function PerjalananCard({
             >
               {log.jenis}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-950 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full">
-              <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2.5 py-0.5 rounded-full">
+              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
               Sedang Dipakai
+            </span>
+            <span
+              className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${badgePersetujuan.className}`}
+            >
+              {badgePersetujuan.label}
             </span>
           </div>
 
@@ -90,6 +123,28 @@ export default function PerjalananCard({
           <p className="font-semibold text-black mt-0.5">{log.tujuan}</p>
         </div>
       </div>
+
+      {/* Tombol Persetujuan Khusus Atasan */}
+      {isAtasan && (
+        <div className="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            disabled={statusPersetujuan === "disetujui"}
+            onClick={() => onUbahStatus(log.id, "disetujui")}
+            className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition"
+          >
+            Setujui
+          </button>
+          <button
+            type="button"
+            disabled={statusPersetujuan === "ditolak"}
+            onClick={() => onUbahStatus(log.id, "ditolak")}
+            className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition"
+          >
+            Tolak
+          </button>
+        </div>
+      )}
 
       {/* Footer Waktu Berangkat */}
       <div className="flex items-center justify-between text-xs text-black pt-0.5">
