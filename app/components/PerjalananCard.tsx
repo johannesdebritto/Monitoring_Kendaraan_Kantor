@@ -71,6 +71,8 @@ export default function PerjalananCard({
   const statusPersetujuan = log.statusPersetujuan || "menunggu";
   const infoPersetujuan = getInfoPersetujuan(statusPersetujuan);
 
+  const bolehSelesaikan = isAtasan || statusPersetujuan === "disetujui";
+
   const sumberWaktu = log.waktuPersetujuan || waktuLokal;
   const teksWaktuPersetujuan = formatTanggalJamPersetujuan(sumberWaktu);
 
@@ -110,13 +112,15 @@ export default function PerjalananCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSelesaikan(log)}
-          className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-xs transition shrink-0"
-        >
-          Selesaikan
-        </button>
+        {bolehSelesaikan && (
+          <button
+            type="button"
+            onClick={() => onSelesaikan(log)}
+            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-xs transition shrink-0"
+          >
+            Selesaikan
+          </button>
+        )}
       </div>
 
       {/* Garis Pemisah */}
@@ -144,6 +148,16 @@ export default function PerjalananCard({
         </div>
       </div>
 
+      {/* Tanggal & Waktu Keberangkatan (di bawah Tujuan, di atas Persetujuan) */}
+      <div className="flex items-center justify-between text-xs text-black bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
+        <span className="font-semibold">
+          Tanggal Berangkat : {formatTanggalDdMmYy(log.tanggalBerangkat)}
+        </span>
+        <span className="font-bold text-black">
+          Waktu : {log.jamBerangkat} WIB
+        </span>
+      </div>
+
       {/* Tombol Aksi Pimpinan (hanya saat menunggu) */}
       {isAtasan && statusPersetujuan === "menunggu" && (
         <div className="flex items-center gap-2 pt-0.5">
@@ -164,7 +178,7 @@ export default function PerjalananCard({
         </div>
       )}
 
-      {/* Kotak Status Persetujuan & Waktu Keputusan Pimpinan */}
+      {/* Kotak Status Persetujuan & Waktu Keputusan Pimpinan di Bawah */}
       <div
         className={`px-3 py-2 rounded-xl text-xs border space-y-0.5 ${infoPersetujuan.boxClass}`}
       >
@@ -174,14 +188,6 @@ export default function PerjalananCard({
             Waktu Persetujuan : {teksWaktuPersetujuan}
           </p>
         )}
-      </div>
-
-      {/* Footer Waktu Berangkat Kendaraan */}
-      <div className="flex items-center justify-between text-xs text-black pt-0.5">
-        <span className="font-semibold">
-          Berangkat : {formatTanggalDdMmYy(log.tanggalBerangkat)}
-        </span>
-        <span className="font-bold text-black">{log.jamBerangkat} WIB</span>
       </div>
     </div>
   );
