@@ -7,6 +7,7 @@ import {
   tambahLogBerangkat,
   selesaikanLogPerjalanan,
   hapusLogPerjalanan,
+  ubahStatusPersetujuan,
 } from "../lib/kendaraanService";
 import { useAuth } from "./hooks/useAuth";
 import LoginView from "./components/LoginView";
@@ -101,7 +102,17 @@ export default function HomePage() {
             Memuat data perjalanan...
           </div>
         ) : activeTab === "dashboard" ? (
-          <DashboardView logList={logs} onSelesaikan={setLogSelesai} />
+          <DashboardView
+            logList={logs}
+            role={role}
+            onSelesaikan={setLogSelesai}
+            onUbahStatus={(logId, status) =>
+              jalankanAksi(
+                () => ubahStatusPersetujuan(logId, status),
+                "Gagal memperbarui status persetujuan."
+              )
+            }
+          />
         ) : (
           <RiwayatView
             logs={logs}
