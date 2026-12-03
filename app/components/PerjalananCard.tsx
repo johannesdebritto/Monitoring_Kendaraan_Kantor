@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { LogPerjalanan, StatusPersetujuan } from "@/app/types";
 import { UserRole } from "../hooks/useAuth";
 
@@ -23,7 +24,7 @@ function formatTanggalDdMmYy(tanggal?: string): string {
   return tanggal;
 }
 
-function formatWaktuPersetujuan(isoString?: string): string {
+function formatTanggalJamPersetujuan(isoString?: string): string {
   if (!isoString) return "";
   const date = new Date(isoString);
   if (isNaN(date.getTime())) return "";
@@ -34,7 +35,7 @@ function formatWaktuPersetujuan(isoString?: string): string {
   const jam = String(date.getHours()).padStart(2, "0");
   const menit = String(date.getMinutes()).padStart(2, "0");
 
-  return `${hari}-${bulan}-${tahun}, ${jam}:${menit} WIB`;
+  return `Tanggal ${hari}-${bulan}-${tahun}, Jam ${jam}:${menit} WIB`;
 }
 
 function getInfoPersetujuan(status?: StatusPersetujuan) {
@@ -42,17 +43,17 @@ function getInfoPersetujuan(status?: StatusPersetujuan) {
     case "disetujui":
       return {
         label: "Disetujui Pimpinan",
-        boxClass: "bg-emerald-50 text-emerald-950 border-emerald-200",
+        boxClass: "bg-emerald-50 text-emerald-950 border-emerald-300",
       };
     case "ditolak":
       return {
         label: "Ditolak Pimpinan",
-        boxClass: "bg-rose-50 text-rose-950 border-rose-200",
+        boxClass: "bg-rose-50 text-rose-950 border-rose-300",
       };
     default:
       return {
         label: "Menunggu Persetujuan",
-        boxClass: "bg-amber-50 text-amber-950 border-amber-200",
+        boxClass: "bg-amber-50 text-amber-950 border-amber-300",
       };
   }
 }
@@ -63,11 +64,20 @@ export default function PerjalananCard({
   onSelesaikan,
   onUbahStatus,
 }: PerjalananCardProps) {
+  const [waktuLokal, setWaktuLokal] = useState<string | undefined>(undefined);
+
   const isMobil = log.jenis === "Mobil";
   const isAtasan = role === "atasan";
   const statusPersetujuan = log.statusPersetujuan || "menunggu";
   const infoPersetujuan = getInfoPersetujuan(statusPersetujuan);
-  const waktuKeputusan = formatWaktuPersetujuan(log.waktuPersetujuan);
+
+  const sumberWaktu = log.waktuPersetujuan || waktuLokal;
+  const teksWaktuPersetujuan = formatTanggalJamPersetujuan(sumberWaktu);
+
+  const handleKlikPersetujuan = (status: "disetujui" | "ditolak") => {
+    setWaktuLokal(new Date().toISOString());
+    onUbahStatus(log.id, status);
+  };
 
   return (
     <div className="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all space-y-3 text-black">
@@ -139,14 +149,14 @@ export default function PerjalananCard({
         <div className="flex items-center gap-2 pt-0.5">
           <button
             type="button"
-            onClick={() => onUbahStatus(log.id, "disetujui")}
+            onClick={() => handleKlikPersetujuan("disetujui")}
             className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold transition"
           >
             Setujui
           </button>
           <button
             type="button"
-            onClick={() => onUbahStatus(log.id, "ditolak")}
+            onClick={() => handleKlikPersetujuan("ditolak")}
             className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold transition"
           >
             Tolak
@@ -154,17 +164,19 @@ export default function PerjalananCard({
         </div>
       )}
 
-      {/* Satu Kotak Keterangan Status & Waktu Persetujuan di Bawah */}
+      {/* Kotak Status Persetujuan & Waktu Keputusan Pimpinan */}
       <div
-        className={`px-3 py-2 rounded-xl text-xs font-bold border ${infoPersetujuan.boxClass}`}
+        className={`px-3 py-2 rounded-xl text-xs border space-y-0.5 ${infoPersetujuan.boxClass}`}
       >
-        {infoPersetujuan.label}
-        {statusPersetujuan !== "menunggu" && waktuKeputusan && (
-          <span className="font-semibold"> — {waktuKeputusan}</span>
+        <p className="font-bold">{infoPersetujuan.label}</p>
+        {statusPersetujuan !== "menunggu" && teksWaktuPersetujuan && (
+          <p className="font-medium">
+            Waktu Persetujuan : {teksWaktuPersetujuan}
+          </p>
         )}
       </div>
 
-      {/* Footer Waktu Berangkat */}
+      {/* Footer Waktu Berangkat Kendaraan */}
       <div className="flex items-center justify-between text-xs text-black pt-0.5">
         <span className="font-semibold">
           Berangkat : {formatTanggalDdMmYy(log.tanggalBerangkat)}
