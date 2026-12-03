@@ -24,6 +24,7 @@ export async function getLogPerjalanan(): Promise<LogPerjalanan[]> {
     jamSelesai: row.jam_selesai || undefined,
     bensinSelesai: row.bbm_akhir || undefined,
     statusPersetujuan: row.status_persetujuan || "menunggu",
+    waktuPersetujuan: row.waktu_persetujuan || undefined,
   }));
 }
 
@@ -56,7 +57,10 @@ export async function ubahStatusPersetujuan(
 ) {
   const { error } = await supabase
     .from("riwayat_perjalanan")
-    .update({ status_persetujuan: status })
+    .update({
+      status_persetujuan: status,
+      waktu_persetujuan: new Date().toISOString(),
+    })
     .eq("id", logId);
 
   if (error) throw error;

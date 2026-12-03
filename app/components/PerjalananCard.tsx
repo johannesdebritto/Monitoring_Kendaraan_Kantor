@@ -23,21 +23,35 @@ function formatTanggalDdMmYy(tanggal?: string): string {
   return tanggal;
 }
 
+function formatWaktuPersetujuan(isoString?: string): string {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return "";
+
+  const hari = String(date.getDate()).padStart(2, "0");
+  const bulan = String(date.getMonth() + 1).padStart(2, "0");
+  const tahun = String(date.getFullYear()).slice(-2);
+  const jam = String(date.getHours()).padStart(2, "0");
+  const menit = String(date.getMinutes()).padStart(2, "0");
+
+  return `${hari}-${bulan}-${tahun}, ${jam}:${menit} WIB`;
+}
+
 function getBadgePersetujuan(status?: StatusPersetujuan) {
   switch (status) {
     case "disetujui":
       return {
-        label: "Disetujui",
+        label: "Disetujui Pimpinan",
         className: "bg-emerald-100 text-emerald-900 border border-emerald-300",
       };
     case "ditolak":
       return {
-        label: "Ditolak",
+        label: "Ditolak Pimpinan",
         className: "bg-rose-100 text-rose-900 border border-rose-300",
       };
     default:
       return {
-        label: "Menunggu",
+        label: "Menunggu Persetujuan",
         className: "bg-amber-100 text-amber-900 border border-amber-300",
       };
   }
@@ -53,6 +67,7 @@ export default function PerjalananCard({
   const isAtasan = role === "atasan";
   const statusPersetujuan = log.statusPersetujuan || "menunggu";
   const badgePersetujuan = getBadgePersetujuan(statusPersetujuan);
+  const waktuKeputusan = formatWaktuPersetujuan(log.waktuPersetujuan);
 
   return (
     <div className="bg-white border border-slate-300 rounded-2xl p-4 shadow-xs hover:shadow-md transition-all space-y-3 text-black">
@@ -124,25 +139,36 @@ export default function PerjalananCard({
         </div>
       </div>
 
-      {/* Tombol Persetujuan Khusus Atasan */}
-      {isAtasan && (
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            type="button"
-            disabled={statusPersetujuan === "disetujui"}
-            onClick={() => onUbahStatus(log.id, "disetujui")}
-            className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition"
-          >
-            Setujui
-          </button>
-          <button
-            type="button"
-            disabled={statusPersetujuan === "ditolak"}
-            onClick={() => onUbahStatus(log.id, "ditolak")}
-            className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition"
-          >
-            Tolak
-          </button>
+      {/* Aksi Pimpinan (saat menunggu) atau Keterangan Waktu Keputusan */}
+      {statusPersetujuan === "menunggu" ? (
+        isAtasan && (
+          <div className="flex items-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => onUbahStatus(log.id, "disetujui")}
+              className="flex-1 py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold transition"
+            >
+              Setujui
+            </button>
+            <button
+              type="button"
+              onClick={() => onUbahStatus(log.id, "ditolak")}
+              className="flex-1 py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold transition"
+            >
+              Tolak
+            </button>
+          </div>
+        )
+      ) : (
+        <div
+          className={`px-3 py-2 rounded-xl text-xs font-semibold border ${
+            statusPersetujuan === "disetujui"
+              ? "bg-emerald-50 text-emerald-900 border-emerald-200"
+              : "bg-rose-50 text-rose-900 border-rose-200"
+          }`}
+        >
+          {statusPersetujuan === "disetujui" ? "Disetujui" : "Ditolak"}
+          {waktuKeputusan ? ` pada ${waktuKeputusan}` : " oleh Pimpinan"}
         </div>
       )}
 

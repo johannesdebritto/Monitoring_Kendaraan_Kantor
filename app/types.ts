@@ -2,8 +2,8 @@ export type StatusPersetujuan = "menunggu" | "disetujui" | "ditolak";
 
 export interface Kendaraan {
   id: string;
-  nama: string;       // Contoh: "Toyota Avanza"
-  plat: string;       // Contoh: "B 1234 ABC"
+  nama: string;
+  plat: string;
   jenis: "Mobil" | "Motor";
 }
 
@@ -16,16 +16,14 @@ export interface LogPerjalanan {
   pengguna: string;
   tujuan: string;
 
-  // --- Data Keberangkatan (Form Catat) ---
-  tanggalBerangkat: string; // Format: YYYY-MM-DD
-  jamBerangkat: string;     // Format: HH:mm
-  bensinBerangkat: string;  // Contoh: "Full (4/4)", "3/4", "1/2"
+  tanggalBerangkat: string;
+  jamBerangkat: string;
+  bensinBerangkat: string;
 
-  // --- Data Kepulangan (Form Selesai) ---
-  tanggalSelesai?: string;  // Format: YYYY-MM-DD (kosong jika masih terpakai)
-  jamSelesai?: string;      // Format: HH:mm (kosong jika masih terpakai)
-  bensinSelesai?: string;   // Sisa bensin saat kembali
+  tanggalSelesai?: string;
+  jamSelesai?: string;
+  bensinSelesai?: string;
 
-  // --- Persetujuan Atasan ---
   statusPersetujuan?: StatusPersetujuan;
+  waktuPersetujuan?: string;
 }
