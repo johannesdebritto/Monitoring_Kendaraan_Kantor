@@ -8,6 +8,8 @@ import {
   selesaikanLogPerjalanan,
   hapusLogPerjalanan,
 } from "../lib/kendaraanService";
+import { useAuth } from "./hooks/useAuth";
+import LoginView from "./components/LoginView";
 import DashboardView from "./components/DashboardView";
 import RiwayatView from "./components/RiwayatView";
 import FormCatat from "./components/FormatCatat";
@@ -15,18 +17,12 @@ import FormSelesai from "./components/FormatSelesai";
 import BottomNavbar from "./components/BottomNavbar";
 
 export default function HomePage() {
+  const { session, role, loading: authLoading, logout } = useAuth();
   const [activeTab, setActiveTab] = useState<"dashboard" | "riwayat">("dashboard");
   const [logs, setLogs] = useState<LogPerjalanan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showFormCatat, setShowFormCatat] = useState(false);
   const [logSelesai, setLogSelesai] = useState<LogPerjalanan | null>(null);
-
-  useEffect(() => {
-    const savedTab = sessionStorage.getItem("activeTab");
-    if (savedTab === "dashboard" || savedTab === "riwayat") {
-      setActiveTab(savedTab);
-    }
-  }, []);
 
   const gantiTab = (tab: "dashboard" | "riwayat") => {
     setActiveTab(tab);
@@ -34,12 +30,21 @@ export default function HomePage() {
   };
 
   const muatData = useCallback(async () => {
+    if (!session) return;
+    setIsLoading(true);
     try {
       setLogs(await getLogPerjalanan());
     } catch (error) {
       console.error("Gagal memuat data:", error);
     } finally {
       setIsLoading(false);
+    }
+  }, [session]);
+
+  useEffect(() => {
+    const savedTab = sessionStorage.getItem("activeTab");
+    if (savedTab === "dashboard" || savedTab === "riwayat") {
+      setActiveTab(savedTab);
     }
   }, []);
 
@@ -50,23 +55,49 @@ export default function HomePage() {
   const jalankanAksi = async (
     aksi: () => Promise<unknown>,
     pesanError: string,
-    setelahSukses?: () => void
+    onSuccess?: () => void
   ) => {
     try {
       await aksi();
       await muatData();
-      setelahSukses?.();
+      onSuccess?.();
     } catch (error) {
       console.error(pesanError, error);
       alert(pesanError);
     }
   };
 
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-100 text-sm font-semibold">
+        Memeriksa sesi login...
+      </div>
+    );
+  }
+
+  if (!session) return <LoginView />;
+
   return (
     <div className="min-h-screen flex flex-col pb-24 bg-slate-100 text-black">
+      <header className="bg-white border-b border-slate-200 px-4 py-2 flex items-center justify-between text-xs">
+        <div className="flex items-center gap-2">
+          <span className="text-slate-600 truncate max-w-[160px]">{session.user.email}</span>
+          <span
+            className={`px-2 py-0.5 rounded-full font-semibold uppercase text-[10px] ${
+              role === "atasan" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"
+            }`}
+          >
+            {role}
+          </span>
+        </div>
+        <button onClick={logout} className="text-red-600 font-semibold hover:underline">
+          Keluar
+        </button>
+      </header>
+
       <main className="flex-1">
         {isLoading ? (
-          <div className="flex items-center justify-center h-64 text-sm font-semibold text-black">
+          <div className="flex items-center justify-center h-64 text-sm font-semibold">
             Memuat data perjalanan...
           </div>
         ) : activeTab === "dashboard" ? (
@@ -75,10 +106,7 @@ export default function HomePage() {
           <RiwayatView
             logs={logs}
             onHapus={(id) =>
-              jalankanAksi(
-                () => hapusLogPerjalanan(id),
-                "Gagal menghapus data dari database."
-              )
+              jalankanAksi(() => hapusLogPerjalanan(id), "Gagal menghapus data dari database.")
             }
           />
         )}
