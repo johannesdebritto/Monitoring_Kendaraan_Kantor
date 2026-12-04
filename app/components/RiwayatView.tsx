@@ -2,15 +2,21 @@
 
 import { useState } from "react";
 import { LogPerjalanan } from "../types";
+import { UserRole } from "../hooks/useAuth";
 import DashboardHeader from "./DashboardHeader";
 import RiwayatCard from "./RiwayatCard";
 
 interface RiwayatViewProps {
   logs: LogPerjalanan[];
+  role: UserRole;
   onHapus: (id: string) => void;
 }
 
-export default function RiwayatView({ logs, onHapus }: RiwayatViewProps) {
+export default function RiwayatView({
+  logs,
+  role,
+  onHapus,
+}: RiwayatViewProps) {
   const [filter, setFilter] = useState<"semua" | "selesai" | "aktif">("semua");
   const [konfirmasiId, setKonfirmasiId] = useState<string | null>(null);
 
@@ -23,6 +29,7 @@ export default function RiwayatView({ logs, onHapus }: RiwayatViewProps) {
   });
 
   const handleKonfirmasi = (id: string) => {
+    if (role !== "atasan") return;
     onHapus(id);
     setKonfirmasiId(null);
   };
@@ -88,6 +95,7 @@ export default function RiwayatView({ logs, onHapus }: RiwayatViewProps) {
               <RiwayatCard
                 key={log.id}
                 log={log}
+                bolehHapus={role === "atasan"}
                 konfirmasiHapus={konfirmasiId === log.id}
                 onMintaHapus={setKonfirmasiId}
                 onBatalHapus={() => setKonfirmasiId(null)}

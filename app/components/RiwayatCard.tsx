@@ -4,6 +4,7 @@ import { LogPerjalanan } from "../types";
 
 interface RiwayatCardProps {
   log: LogPerjalanan;
+  bolehHapus: boolean;
   konfirmasiHapus: boolean;
   onMintaHapus: (id: string) => void;
   onBatalHapus: () => void;
@@ -56,7 +57,11 @@ function hitungDurasi(log: LogPerjalanan): string {
   if (Number.isNaN(m) || m < 0) return "-";
   const jam = Math.floor(m / 60);
   const menit = m % 60;
-  return [jam ? `${jam} jam` : "", menit ? `${menit} menit` : ""].filter(Boolean).join(" ") || "0 menit";
+  return (
+    [jam ? `${jam} jam` : "", menit ? `${menit} menit` : ""]
+      .filter(Boolean)
+      .join(" ") || "0 menit"
+  );
 }
 
 function BarisInfo({ label, nilai }: { label: string; nilai: string }) {
@@ -70,6 +75,7 @@ function BarisInfo({ label, nilai }: { label: string; nilai: string }) {
 
 export default function RiwayatCard({
   log,
+  bolehHapus,
   konfirmasiHapus,
   onMintaHapus,
   onBatalHapus,
@@ -135,37 +141,38 @@ export default function RiwayatCard({
         </div>
       </div>
 
-      {konfirmasiHapus ? (
-        <div className="flex items-center justify-between gap-2 bg-rose-50 border border-rose-300 p-2.5 rounded-xl">
-          <span className="text-xs font-bold">Yakin hapus catatan ini?</span>
-          <div className="flex gap-1.5">
+      {bolehHapus &&
+        (konfirmasiHapus ? (
+          <div className="flex items-center justify-between gap-2 bg-rose-50 border border-rose-300 p-2.5 rounded-xl">
+            <span className="text-xs font-bold">Yakin hapus catatan ini?</span>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={onBatalHapus}
+                className="px-3 py-1 rounded-lg bg-white text-xs font-bold border border-slate-300"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={() => onKonfirmasiHapus(log.id)}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
+              >
+                Ya, Hapus
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex justify-end">
             <button
               type="button"
-              onClick={onBatalHapus}
-              className="px-3 py-1 rounded-lg bg-white text-xs font-bold border border-slate-300"
+              onClick={() => onMintaHapus(log.id)}
+              className="text-xs font-bold text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
             >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={() => onKonfirmasiHapus(log.id)}
-              className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
-            >
-              Ya, Hapus
+              Hapus Catatan
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => onMintaHapus(log.id)}
-            className="text-xs font-bold text-rose-700 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition"
-          >
-            Hapus Catatan
-          </button>
-        </div>
-      )}
+        ))}
     </div>
   );
 }

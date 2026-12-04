@@ -92,10 +92,14 @@ export async function selesaikanLogPerjalanan(
 }
 
 export async function hapusLogPerjalanan(logId: string) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("riwayat_perjalanan")
     .delete()
-    .eq("id", logId);
+    .eq("id", logId)
+    .select();
 
   if (error) throw error;
+  if (!data || data.length === 0) {
+    throw new Error("Hapus gagal: izin DELETE di Supabase belum aktif.");
+  }
 }

@@ -116,6 +116,7 @@ export default function HomePage() {
         ) : (
           <RiwayatView
             logs={logs}
+            role={role}
             onHapus={(id) =>
               jalankanAksi(() => hapusLogPerjalanan(id), "Gagal menghapus data dari database.")
             }
@@ -147,7 +148,10 @@ export default function HomePage() {
             jalankanAksi(
               () => selesaikanLogPerjalanan(logId, dataSelesai),
               "Gagal memperbarui data selesai.",
-              () => setLogSelesai(null)
+              () => {
+                setLogSelesai(null);
+                gantiTab("riwayat");
+              }
             )
           }
         />
