@@ -28,6 +28,7 @@ export default function HomePage() {
   const [showFormCatat, setShowFormCatat] = useState(false);
   const [logSelesai, setLogSelesai] = useState<LogPerjalanan | null>(null);
   const [showProfile, setShowProfile] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
   const gantiTab = useCallback((tab: TabKey) => {
     setActiveTab(tab);
@@ -56,6 +57,12 @@ export default function HomePage() {
   useEffect(() => {
     muatData();
   }, [muatData]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const jalankanAksi = async (
     aksi: () => Promise<unknown>,
@@ -87,6 +94,15 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col pb-24 bg-slate-100 text-black">
+      {toast && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm bg-emerald-700 text-white px-4 py-3 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="w-4 h-4 shrink-0">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>{toast}</span>
+        </div>
+      )}
+
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-xs border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2">
         <button
           type="button"
@@ -201,6 +217,7 @@ export default function HomePage() {
           email={emailUser}
           role={role}
           onClose={() => setShowProfile(false)}
+          onSuccess={(pesan) => setToast(pesan)}
         />
       )}
 

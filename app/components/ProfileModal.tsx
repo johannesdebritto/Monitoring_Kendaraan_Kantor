@@ -8,6 +8,7 @@ interface ProfileModalProps {
   email: string;
   role: UserRole;
   onClose: () => void;
+  onSuccess: (pesan: string) => void;
 }
 
 function EyeIcon({ open }: { open: boolean }) {
@@ -25,24 +26,24 @@ function EyeIcon({ open }: { open: boolean }) {
   );
 }
 
-export default function ProfileModal({ email, role, onClose }: ProfileModalProps) {
+export default function ProfileModal({ email, role, onClose, onSuccess }: ProfileModalProps) {
   const [passwordBaru, setPasswordBaru] = useState("");
   const [konfirmasi, setKonfirmasi] = useState("");
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [pesan, setPesan] = useState<{ tipe: "sukses" | "error"; teks: string } | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
 
   const inisial = (email[0] || "U").toUpperCase();
 
   const handleSimpan = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPesan(null);
+    setErrorMsg("");
 
     if (passwordBaru.length < 6) {
-      return setPesan({ tipe: "error", teks: "Password baru minimal 6 karakter." });
+      return setErrorMsg("Password baru minimal 6 karakter.");
     }
     if (passwordBaru !== konfirmasi) {
-      return setPesan({ tipe: "error", teks: "Konfirmasi password tidak cocok." });
+      return setErrorMsg("Konfirmasi password tidak cocok.");
     }
 
     setLoading(true);
@@ -50,18 +51,16 @@ export default function ProfileModal({ email, role, onClose }: ProfileModalProps
     setLoading(false);
 
     if (error) {
-      return setPesan({ tipe: "error", teks: error.message || "Gagal memperbarui password." });
+      return setErrorMsg(error.message || "Gagal memperbarui password.");
     }
 
-    setPesan({ tipe: "sukses", teks: "Password berhasil diperbarui!" });
-    setPasswordBaru("");
-    setKonfirmasi("");
+    onSuccess("Password berhasil diperbarui!");
+    onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 text-black">
       <div className="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-200">
-        {/* Header Kartu Profil */}
         <div className="bg-gradient-to-r from-blue-700 to-indigo-700 px-5 py-5 text-white flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="h-11 w-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-base font-extrabold shrink-0">
@@ -85,14 +84,14 @@ export default function ProfileModal({ email, role, onClose }: ProfileModalProps
           </button>
         </div>
 
-        {/* Form Ganti Password */}
         <form onSubmit={handleSimpan} className="p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-extrabold text-slate-900">Ganti Password</h3>
             <button
               type="button"
               onClick={() => setShowPass((p) => !p)}
-              className="flex items-center gap-1 text-xs font-bold text-blue-700 hover:underline"
+              aria-label={showPass ? "Sembunyikan password" : "Lihat password"}
+              className="p-1.5 rounded-lg text-slate-600 hover:text-blue-700 hover:bg-blue-50 transition"
             >
               <EyeIcon open={showPass} />
             </button>
@@ -124,15 +123,9 @@ export default function ProfileModal({ email, role, onClose }: ProfileModalProps
             />
           </div>
 
-          {pesan && (
-            <div
-              className={`p-3 rounded-xl text-xs font-bold border ${
-                pesan.tipe === "sukses"
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-300"
-                  : "bg-rose-50 text-rose-700 border-rose-300"
-              }`}
-            >
-              {pesan.teks}
+          {errorMsg && (
+            <div className="p-3 rounded-xl text-xs font-bold border bg-rose-50 text-rose-700 border-rose-300">
+              {errorMsg}
             </div>
           )}
 
