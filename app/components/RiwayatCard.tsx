@@ -74,7 +74,9 @@ function BarisGrid({
   kelas?: string;
 }) {
   return (
-    <div className={`grid grid-cols-[104px_12px_1fr] items-baseline gap-1 text-black ${kelas}`}>
+    <div
+      className={`grid grid-cols-[118px_12px_1fr] items-baseline gap-1 text-black ${kelas}`}
+    >
       <span className="font-bold">{label}</span>
       <span className="font-bold text-center">:</span>
       <div className="font-semibold min-w-0">{anak}</div>
@@ -94,13 +96,10 @@ export default function RiwayatCard({
 
   return (
     <div className="bg-white border border-slate-300 rounded-2xl p-4 space-y-3 text-black">
-      <div className="flex items-start justify-between gap-2">
-        <div className="space-y-1 flex-1 min-w-0">
-          <BarisGrid label="Nama" anak={log.namaKendaraan} kelas="text-sm" />
-          <BarisGrid label="Plat Nomor" anak={log.plat} kelas="text-sm" />
-          <BarisGrid label="Pengguna" anak={log.pengguna} kelas="text-xs pt-0.5" />
-        </div>
-
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-slate-600">
+          Detail Perjalanan
+        </span>
         <span
           className={`text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${
             selesai
@@ -113,18 +112,24 @@ export default function RiwayatCard({
       </div>
 
       <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 space-y-2">
-        <BarisGrid label="Tujuan" anak={log.tujuan} />
-        <BarisGrid
-          label="Berangkat"
-          anak={`${fmtJam(log.jamBerangkat)} (${fmtTgl(log.tanggalBerangkat)})`}
-        />
-        {selesai && (
+        <BarisGrid label="Nama Kendaraan" anak={log.namaKendaraan} kelas="text-sm" />
+        <BarisGrid label="Plat Nomor" anak={log.plat} kelas="text-sm" />
+        <BarisGrid label="Pengguna" anak={log.pengguna} />
+
+        <div className="pt-2 border-t border-slate-300 space-y-2">
+          <BarisGrid label="Tujuan" anak={log.tujuan} />
           <BarisGrid
-            label="Selesai"
-            anak={`${fmtJam(log.jamSelesai)} (${fmtTgl(log.tanggalSelesai)})`}
+            label="Berangkat"
+            anak={`${fmtJam(log.jamBerangkat)} (${fmtTgl(log.tanggalBerangkat)})`}
           />
-        )}
-        <BarisGrid label="Durasi" anak={hitungDurasi(log)} />
+          {selesai && (
+            <BarisGrid
+              label="Selesai"
+              anak={`${fmtJam(log.jamSelesai)} (${fmtTgl(log.tanggalSelesai)})`}
+            />
+          )}
+          <BarisGrid label="Durasi" anak={hitungDurasi(log)} />
+        </div>
 
         <div className="pt-2 border-t border-slate-300">
           <BarisGrid
