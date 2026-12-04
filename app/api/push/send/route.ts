@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
-import webpush from "web-push";
+import { createRequire } from "node:module";
 import { createClient } from "@supabase/supabase-js";
 
-webpush.setVapidDetails(
-  "mailto:admin@monitoringkendaraan.app",
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-);
+const require = createRequire(import.meta.url);
+const webpush = require("web-push");
 
 export async function POST(req: Request) {
   try {
+    webpush.setVapidDetails(
+      "mailto:admin@monitoringkendaraan.app",
+      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+      process.env.VAPID_PRIVATE_KEY!
+    );
+
     const body = await req.json();
     const {
       namaStaf = "Staf",
@@ -18,7 +21,6 @@ export async function POST(req: Request) {
       url = "/",
     } = body;
 
-    // Pakai SERVICE_ROLE_KEY agar server bisa membaca daftar HP milik semua atasan
     const supabaseAdmin = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -61,7 +63,6 @@ export async function POST(req: Request) {
             payload
           );
         } catch (err: any) {
-          // Hapus otomatis dari database jika izin notif di HP atasan sudah dicabut/expired
           if (err.statusCode === 404 || err.statusCode === 410) {
             await supabaseAdmin
               .from("push_subscriptions")
