@@ -9,7 +9,6 @@ import {
   hapusLogPerjalanan,
   ubahStatusPersetujuan,
 } from "../lib/kendaraanService";
-import { kirimNotifPengajuan } from "../lib/pushClient";
 import { useAuth } from "./hooks/useAuth";
 import LoginView from "./components/LoginView";
 import TopHeader from "./components/TopHeader";
@@ -148,11 +147,22 @@ export default function HomePage() {
               async () => {
                 await tambahLogBerangkat(dataBaru);
                 const d = dataBaru as Record<string, unknown>;
-                kirimNotifPengajuan({
-                  namaStaf: String(d.namaPengaju || d.nama || emailUser),
-                  kendaraan: String(d.kendaraan || d.jenis || "kendaraan dinas"),
-                  tujuan: String(d.tujuan || ""),
-                });
+
+                fetch("/api/push/send", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    namaStaf: String(d.namaPengaju || d.nama || emailUser),
+                    kendaraan: String(d.kendaraan || d.jenis || "Kendaraan Dinas"),
+                    tujuan: String(d.tujuan || "-"),
+                    tanggal: new Date().toLocaleString("id-ID", {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  }),
+                }).catch((err) =>
+                  console.error("Gagal mengirim notifikasi WA:", err)
+                );
               },
               "Gagal menyimpan data ke database.",
               () => {

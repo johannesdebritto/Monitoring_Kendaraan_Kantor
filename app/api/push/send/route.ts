@@ -1,83 +1,65 @@
 import { NextResponse } from "next/server";
-import { createRequire } from "node:module";
-import { createClient } from "@supabase/supabase-js";
-
-const require = createRequire(import.meta.url);
-const webpush = require("web-push");
 
 export async function POST(req: Request) {
   try {
-    webpush.setVapidDetails(
-      "mailto:admin@monitoringkendaraan.app",
-      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-      process.env.VAPID_PRIVATE_KEY!
-    );
+    const token = process.env.FONNTE_TOKEN;
+    const target = process.env.WA_ATASAN;
+
+    if (!token || !target) {
+      return NextResponse.json(
+        { error: "FONNTE_TOKEN atau WA_ATASAN belum diatur" },
+        { status: 500 }
+      );
+    }
 
     const body = await req.json();
     const {
       namaStaf = "Staf",
-      kendaraan = "kendaraan dinas",
-      tujuan = "",
-      url = "/",
+      kendaraan = "Kendaraan Dinas",
+      tujuan = "-",
+      tanggal = "-",
     } = body;
 
-    const supabaseAdmin = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    );
+    const appUrl = "https://monitoring-armada-sugar-tts.vercel.app/";
 
-    const { data: subscriptions, error } = await supabaseAdmin
-      .from("push_subscriptions")
-      .select("*")
-      .eq("role", "atasan");
+    const message = [
+      "*PENGAJUAN PENGGUNAAN KENDARAAN*",
+      "",
+      `👤 *Pemohon:* ${namaStaf}`,
+      `🚗 *Kendaraan:* ${kendaraan}`,
+      `📍 *Tujuan:* ${tujuan}`,
+      `📅 *Waktu:* ${tanggal}`,
+      "",
+      "Silakan tinjau & setujui pengajuan melalui aplikasi:",
+      appUrl,
+    ].join("\n");
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    if (!subscriptions || subscriptions.length === 0) {
-      return NextResponse.json({
-        message: "Tidak ada perangkat atasan yang mengaktifkan notifikasi.",
-      });
-    }
-
-    const payload = JSON.stringify({
-      title: "Pengajuan Penggunaan Kendaraan",
-      body: tujuan
-        ? `${namaStaf} mengajukan penggunaan ${kendaraan} dengan tujuan ${tujuan}. Mohon tinjau pengajuan ini.`
-        : `${namaStaf} mengajukan penggunaan ${kendaraan}. Terdapat pengajuan baru yang memerlukan persetujuan Anda.`,
-      url,
+    const response = await fetch("https://api.fonnte.com/send", {
+      method: "POST",
+      headers: {
+        Authorization: token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        target: target,
+        message: message,
+        countryCode: "62",
+      }),
     });
 
-    const results = await Promise.allSettled(
-      subscriptions.map(async (sub) => {
-        try {
-          await webpush.sendNotification(
-            {
-              endpoint: sub.endpoint,
-              keys: {
-                p256dh: sub.p256dh,
-                auth: sub.auth,
-              },
-            },
-            payload
-          );
-        } catch (err: any) {
-          if (err.statusCode === 404 || err.statusCode === 410) {
-            await supabaseAdmin
-              .from("push_subscriptions")
-              .delete()
-              .eq("id", sub.id);
-          }
-          throw err;
-        }
-      })
-    );
+    const result = await response.json();
 
-    return NextResponse.json({ success: true, sent: results.length });
-  } catch (err: any) {
+    if (!response.ok || !result.status) {
+      return NextResponse.json(
+        { error: result.reason || "Gagal mengirim pesan WhatsApp" },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
     return NextResponse.json(
-      { error: err.message || "Gagal mengirim notifikasi" },
+      { error: error.message || "Terjadi kesalahan server" },
       { status: 500 }
     );
   }

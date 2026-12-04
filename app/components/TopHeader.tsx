@@ -1,6 +1,5 @@
 "use client";
 
-import EnablePushButton from "./EnablePushButton";
 import { UserRole } from "../hooks/useAuth";
 
 interface TopHeaderProps {
@@ -61,7 +60,6 @@ export default function TopHeader({
       </button>
 
       <div className="flex items-center gap-2 shrink-0">
-        {isAtasan && role && <EnablePushButton userId={userId} role={role} />}
         <button
           type="button"
           onClick={onLogout}
