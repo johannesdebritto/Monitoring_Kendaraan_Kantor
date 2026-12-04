@@ -22,8 +22,8 @@ const META_STATUS: Record<
 > = {
   disetujui: {
     badge: "Sedang Dipakai",
-    badgeClass: "text-blue-950 bg-blue-100 border border-blue-300",
-    dotClass: "bg-blue-600 animate-pulse",
+    badgeClass: "text-emerald-950 bg-emerald-100 border border-emerald-300",
+    dotClass: "bg-emerald-600 animate-pulse",
     label: "Disetujui Pimpinan",
     boxClass: "bg-emerald-50 text-emerald-950 border-emerald-300",
   },

@@ -74,7 +74,7 @@ export async function selesaikanLogPerjalanan(
     bensinSelesai: string;
   }
 ) {
-  const { error: updateError } = await supabase
+  const { data, error: updateError } = await supabase
     .from("riwayat_perjalanan")
     .update({
       tanggal_selesai: dataSelesai.tanggalSelesai,
@@ -82,9 +82,13 @@ export async function selesaikanLogPerjalanan(
       bbm_akhir: dataSelesai.bensinSelesai.trim(),
       status_perjalanan: "Selesai",
     })
-    .eq("id", logId);
+    .eq("id", logId)
+    .select();
 
   if (updateError) throw updateError;
+  if (!data || data.length === 0) {
+    throw new Error("Update gagal: izin UPDATE di Supabase belum aktif.");
+  }
 }
 
 export async function hapusLogPerjalanan(logId: string) {
