@@ -64,11 +64,20 @@ function hitungDurasi(log: LogPerjalanan): string {
   );
 }
 
-function BarisInfo({ label, nilai }: { label: string; nilai: string }) {
+function BarisGrid({
+  label,
+  anak,
+  kelas = "text-xs",
+}: {
+  label: string;
+  anak: React.ReactNode;
+  kelas?: string;
+}) {
   return (
-    <div className="flex items-baseline gap-2 text-xs text-black">
-      <span className="w-24 shrink-0 font-bold">{label} :</span>
-      <span className="font-semibold">{nilai}</span>
+    <div className={`grid grid-cols-[104px_12px_1fr] items-baseline gap-1 text-black ${kelas}`}>
+      <span className="font-bold">{label}</span>
+      <span className="font-bold text-center">:</span>
+      <div className="font-semibold min-w-0">{anak}</div>
     </div>
   );
 }
@@ -86,16 +95,10 @@ export default function RiwayatCard({
   return (
     <div className="bg-white border border-slate-300 rounded-2xl p-4 space-y-3 text-black">
       <div className="flex items-start justify-between gap-2">
-        <div className="space-y-1 text-sm">
-          <p className="font-semibold">
-            <span className="font-bold">Nama :</span> {log.namaKendaraan}
-          </p>
-          <p className="font-semibold">
-            <span className="font-bold">Plat Nomor :</span> {log.plat}
-          </p>
-          <p className="text-xs font-semibold pt-0.5">
-            <span className="font-bold">Pengguna :</span> {log.pengguna}
-          </p>
+        <div className="space-y-1 flex-1 min-w-0">
+          <BarisGrid label="Nama" anak={log.namaKendaraan} kelas="text-sm" />
+          <BarisGrid label="Plat Nomor" anak={log.plat} kelas="text-sm" />
+          <BarisGrid label="Pengguna" anak={log.pengguna} kelas="text-xs pt-0.5" />
         </div>
 
         <span
@@ -110,34 +113,38 @@ export default function RiwayatCard({
       </div>
 
       <div className="bg-slate-50 border border-slate-300 rounded-xl p-3 space-y-2">
-        <BarisInfo label="Tujuan" nilai={log.tujuan} />
-        <BarisInfo
+        <BarisGrid label="Tujuan" anak={log.tujuan} />
+        <BarisGrid
           label="Berangkat"
-          nilai={`${fmtJam(log.jamBerangkat)} (${fmtTgl(log.tanggalBerangkat)})`}
+          anak={`${fmtJam(log.jamBerangkat)} (${fmtTgl(log.tanggalBerangkat)})`}
         />
         {selesai && (
-          <BarisInfo
+          <BarisGrid
             label="Selesai"
-            nilai={`${fmtJam(log.jamSelesai)} (${fmtTgl(log.tanggalSelesai)})`}
+            anak={`${fmtJam(log.jamSelesai)} (${fmtTgl(log.tanggalSelesai)})`}
           />
         )}
-        <BarisInfo label="Durasi" nilai={hitungDurasi(log)} />
+        <BarisGrid label="Durasi" anak={hitungDurasi(log)} />
 
-        <div className="flex items-center gap-2 pt-2 border-t border-slate-300 text-xs">
-          <span className="w-24 shrink-0 font-bold">Bensin :</span>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={getBbmClass(log.bensinBerangkat)}>
-              {log.bensinBerangkat || "-"}
-            </span>
-            {selesai && (
-              <>
-                <span className="font-bold">-&gt;</span>
-                <span className={getBbmClass(log.bensinSelesai)}>
-                  {log.bensinSelesai || "-"}
+        <div className="pt-2 border-t border-slate-300">
+          <BarisGrid
+            label="Bensin (Bar)"
+            anak={
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={getBbmClass(log.bensinBerangkat)}>
+                  {log.bensinBerangkat || "-"}
                 </span>
-              </>
-            )}
-          </div>
+                {selesai && (
+                  <>
+                    <span className="font-bold">-&gt;</span>
+                    <span className={getBbmClass(log.bensinSelesai)}>
+                      {log.bensinSelesai || "-"}
+                    </span>
+                  </>
+                )}
+              </div>
+            }
+          />
         </div>
       </div>
 
